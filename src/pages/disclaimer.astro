@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import { getSiteUrl, getBreadcrumbSchema } from '../lib/site';
+
+const lastUpdated = '2026-06-20';
+const siteUrl = getSiteUrl(Astro);
+
+const sections = [
+  {
+    title: 'What this disclaimer covers',
+    body: 'This sets out the general terms of your use of the Delta Executor website and software. It is an agreement between you and the Delta Executor Team.',
+  },
+  {
+    title: 'What this software actually is',
+    body: "Delta Executor is a third-party Roblox script executor. It lets you run custom Lua scripts inside Roblox games, which is functionality Roblox does not officially support and which goes against Roblox's Terms of Use. We describe it this way directly rather than using softer language elsewhere, because that mismatch is exactly the kind of thing that erodes trust.",
+  },
+  {
+    title: 'No responsibility for use',
+    body: 'You are solely responsible for ensuring your use of Delta Executor complies with Roblox\'s Terms of Use and any other applicable rules or laws. We are not responsible for account bans, suspensions, or other consequences that result from using third-party software with Roblox.',
+  },
+  {
+    title: 'Information accuracy',
+    body: 'Information on this site is provided in good faith, but we make no warranty, express or implied, about its accuracy, completeness, or reliability. Anti-cheat detection methods and Roblox policies change regularly, and information here may lag behind real-world changes.',
+  },
+  {
+    title: 'User responsibility',
+    body: 'By using Delta Executor, you agree to:',
+    list: [
+      'Accept full responsibility for your own actions while using the software',
+      'Not hold the Delta Executor Team liable for consequences resulting from its use',
+      'Use the software entirely at your own risk',
+    ],
+  },
+  {
+    title: 'No endorsement',
+    body: 'References to third-party products, services, or tools (including emulators, sideloading tools, or script hubs) do not imply our endorsement of them.',
+  },
+  {
+    title: 'External links',
+    body: 'This site links to external resources, including our Discord and Telegram communities. We do not control and are not responsible for the content or practices of those external destinations.',
+  },
+  {
+    title: 'Software modification',
+    body: 'Delta Executor is provided free of charge. Modifying or redistributing it without our consent is not permitted.',
+  },
+  {
+    title: 'Updates to this disclaimer',
+    body: 'We may update this disclaimer from time to time. Material changes will be reflected by updating the date at the top of this page.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Disclaimer',
+    url: `${siteUrl}/disclaimer`,
+    dateModified: lastUpdated,
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Disclaimer', path: '/disclaimer' },
+  ]),
+];
+---
+
+<Layout
+  title="Delta Executor Disclaimer: Risk & Liability"
+  description="Legal disclaimer for Delta Executor covering what the software is, user responsibility, and the limits of our liability."
+  canonicalPath="/disclaimer"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <h1 class="font-display text-3xl text-paper sm:text-4xl">Disclaimer</h1>
+      <p class="mt-3 font-display text-xs text-ink-text">Last updated: {lastUpdated}</p>
+    </div>
+  </section>
+
+  <LogEntry filename="disclaimer.log" title="Disclaimer" accent="rust">
+    <div class="space-y-6">
+      {sections.map((s) => (
+        <div>
+          <h2 class="font-display text-sm text-paper">{s.title}</h2>
+          <p class="mt-2 text-sm text-ink-text">{s.body}</p>
+          {s.list && (
+            <ul class="mt-2 space-y-1.5 text-sm text-ink-text">
+              {s.list.map((item) => (
+                <li class="flex gap-2">
+                  <span class="text-signal">-</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

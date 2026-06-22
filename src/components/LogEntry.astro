@@ -1,0 +1,29 @@
+---
+interface Props {
+  id?: string;
+  filename: string; // e.g. "safety_check.log"
+  title: string;
+  accent?: 'signal' | 'rust' | 'mono-green' | 'wire';
+}
+
+const { id, filename, title, accent = 'wire' } = Astro.props;
+
+const accentMap = {
+  signal: 'text-signal',
+  rust: 'text-rust',
+  'mono-green': 'text-mono-green',
+  wire: 'text-ink-text',
+};
+---
+
+<section id={id} class="border-t border-wire">
+  <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+    <p class={`font-display text-xs uppercase tracking-wider ${accentMap[accent]}`}>
+      {filename}
+    </p>
+    <h2 class="font-display mt-2 text-2xl text-paper sm:text-3xl">{title}</h2>
+    <div class="mt-6 space-y-4 text-ink-text">
+      <slot />
+    </div>
+  </div>
+</section>

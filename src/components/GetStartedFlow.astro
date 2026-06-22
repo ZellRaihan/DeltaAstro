@@ -1,0 +1,61 @@
+---
+// Real SVG/HTML infographic, not a rasterized image. Every label and
+// description below is actual text in the DOM, fully indexable by search
+// engines and screen readers, not pixels in a PNG. This is the deliberate
+// SEO-relevant choice: an infographic built as markup gets crawled like any
+// other page content; an infographic built as an image needs separate alt
+// text and contributes nothing to on-page text relevance.
+import { Icon } from 'astro-icon/components';
+
+const steps = [
+  {
+    icon: 'lucide:smartphone-charging',
+    label: 'Step 01',
+    title: 'Choose your platform',
+    body: 'Android, iOS, or PC through an emulator. Same app either way.',
+  },
+  {
+    icon: 'lucide:download',
+    label: 'Step 02',
+    title: 'Download direct',
+    body: 'No key, account, or payment to download. The link goes straight to the file.',
+  },
+  {
+    icon: 'lucide:circle-check',
+    label: 'Step 03',
+    title: 'Install it',
+    body: 'Standard install steps for your platform. See the full guide on each download page.',
+  },
+  {
+    icon: 'lucide:key-round',
+    label: 'Step 04',
+    title: 'Open the app',
+    body: 'A key entry popup appears on first launch. Follow the link inside it, that step happens in the app, not on this site.',
+  },
+];
+---
+
+<div
+  class="grid gap-0 overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4"
+  role="img"
+  aria-label="Four step process to get Delta Executor: choose your platform, download direct, install it, then open the app to complete the in-app key step."
+>
+  {steps.map((step, i) => (
+    <div class={`relative flex flex-col gap-3 bg-ink-raised px-5 py-6 ${i < steps.length - 1 ? 'sm:border-r sm:border-wire' : ''} ${i > 0 ? 'border-t border-wire sm:border-t-0' : ''}`}>
+      <div class="flex items-center justify-between">
+        <span class="font-display text-[10px] uppercase tracking-wider text-signal">{step.label}</span>
+        <Icon name={step.icon} class="h-5 w-5 text-signal" />
+      </div>
+      <h3 class="font-display text-sm text-paper">{step.title}</h3>
+      <p class="text-xs leading-relaxed text-ink-text">{step.body}</p>
+
+      {i < steps.length - 1 && (
+        <Icon
+          name="lucide:arrow-right"
+          class="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-ink p-0.5 text-signal sm:block"
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  ))}
+</div>

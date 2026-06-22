@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color system: terminal / field-manual direction.
+     No indigo/cyan SaaS default carried over from the old site. */
+  --color-ink: #0b0e0f;        /* near-black base, warm not blue */
+  --color-ink-raised: #121617; /* slightly lifted panel surface */
+  --color-paper: #ededdf;     /* warm off-white for light surfaces/cards */
+  --color-paper-dim: #d8d4c4; /* muted paper for secondary light surfaces */
+  --color-signal: #d4ff4f;    /* acid lime - the one bright accent, used sparingly */
+  --color-signal-dim: #aacf2e;
+  --color-wire: #3a3f3c;      /* muted sage-grey border/divider */
+  --color-wire-soft: #23282a;
+  --color-rust: #e8633d;      /* honest risk / warning accent only */
+  --color-mono-green: #7fb069; /* terminal success / operational state */
+  --color-ink-text: #c9d1c6;   /* secondary text on dark */
+
+  /* Type: mono carries the personality, Inter is the quiet workhorse */
+  --font-mono-display: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --radius-token: 2px; /* sharp, terminal-like, deliberately not soft */
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-ink-text);
+    font-family: var(--font-body);
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-mono-display);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 24px color-mix(in srgb, var(--color-signal) 35%, transparent);
+  }
+
+  .dot-pulse {
+    animation: dot-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes dot-pulse {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-mono-green) 60%, transparent);
+    }
+    50% {
+      opacity: 0.6;
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-mono-green) 0%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot-pulse {
+      animation: none;
+    }
+  }
+}

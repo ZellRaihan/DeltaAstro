@@ -1,0 +1,102 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getSiteHost } from '../lib/site';
+
+const currentYear = new Date().getFullYear();
+const siteHost = getSiteHost(Astro);
+
+const navColumns = [
+  {
+    title: 'Site',
+    links: [
+      { label: 'Home', href: '/', icon: 'lucide:home' },
+      { label: 'Download', href: '/download', icon: 'lucide:download' },
+    ],
+  },
+  {
+    title: 'Support',
+    links: [
+      { label: 'About', href: '/about', icon: 'lucide:info' },
+      { label: 'Contact', href: '/contact', icon: 'lucide:mail' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms', href: '/terms', icon: 'lucide:file-text' },
+      { label: 'Privacy', href: '/privacy', icon: 'lucide:shield' },
+      { label: 'Disclaimer', href: '/disclaimer', icon: 'lucide:triangle-alert' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'Discord', href: 'https://discord.com/invite/deltax', icon: 'simple-icons:discord', external: true },
+      { label: 'Telegram', href: 'https://t.me/deltadyn', icon: 'simple-icons:telegram', external: true },
+    ],
+  },
+];
+
+const communityLinks = [
+  { label: 'Discord', href: 'https://discord.com/invite/deltax', icon: 'simple-icons:discord' },
+  { label: 'Telegram', href: 'https://t.me/deltadyn', icon: 'simple-icons:telegram' },
+];
+---
+
+<footer class="border-t border-wire bg-ink-raised">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-6">
+      <div class="col-span-2">
+        <div class="flex items-center gap-2.5">
+          <img src="/logo.webp" alt="Delta Executor" class="h-7 w-7" width="28" height="28" />
+          <p class="font-display text-sm text-paper">Delta Executor</p>
+        </div>
+        <p class="mt-3 max-w-xs text-sm text-ink-text">
+          The only official domain is {siteHost}. If you landed anywhere else, you may be on an unofficial clone.
+        </p>
+        <div class="mt-4 flex gap-3">
+          {communityLinks.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.label}
+              class="flex h-8 w-8 items-center justify-center rounded-[var(--radius-token)] border border-wire text-ink-text transition-colors hover:border-signal hover:text-signal"
+            >
+              <Icon name={link.icon} class="h-4 w-4" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {navColumns.map((col) => (
+        <div>
+          <p class="font-display text-xs uppercase tracking-wider text-ink-text">{col.title}</p>
+          <ul class="mt-3 space-y-2">
+            {col.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  class="flex items-center gap-2 text-sm text-ink-text transition-colors hover:text-signal"
+                >
+                  <Icon name={link.icon} class="h-3.5 w-3.5" />
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-10 flex flex-col gap-2 border-t border-wire pt-6 text-xs text-ink-text sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {currentYear} Delta Executor. Not affiliated with Roblox Corporation.</p>
+      <p class="flex items-center gap-1.5">
+        <Icon name="lucide:shield-check" class="h-3.5 w-3.5 text-mono-green" />
+        {siteHost} is the only official domain.
+      </p>
+    </div>
+  </div>
+</footer>

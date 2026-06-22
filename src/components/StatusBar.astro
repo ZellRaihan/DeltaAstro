@@ -1,0 +1,27 @@
+---
+import { getSiteHost } from '../lib/site';
+
+interface Props {
+  version: string;
+  updatedDate: string;
+}
+
+const { version, updatedDate } = Astro.props;
+const siteHost = getSiteHost(Astro);
+---
+
+<div class="mx-auto w-full max-w-xl rounded-[var(--radius-token)] border border-wire bg-ink-raised font-display text-xs text-ink-text shadow-[0_0_60px_-15px_rgba(212,255,79,0.15)]">
+  <div class="flex items-center justify-between border-b border-wire px-4 py-2.5">
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-2 w-2 rounded-full bg-mono-green dot-pulse" aria-hidden="true"></span>
+      <span class="text-paper">{siteHost}</span>
+    </div>
+    <span class="text-mono-green">operational</span>
+  </div>
+  <div class="space-y-1.5 px-4 py-3">
+    <p><span class="text-ink-text/60">&gt;</span> delta-executor <span class="text-signal">v{version}</span></p>
+    <p><span class="text-ink-text/60">&gt;</span> platforms: android, ios, pc (emulator)</p>
+    <p><span class="text-ink-text/60">&gt;</span> last_updated: {updatedDate}</p>
+    <p><span class="text-ink-text/60">&gt;</span> official_domain: <span class="text-paper">{siteHost}</span> only</p>
+  </div>
+</div>

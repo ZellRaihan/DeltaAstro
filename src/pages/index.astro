@@ -1,0 +1,632 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StatusBar from '../components/StatusBar.astro';
+import LogEntry from '../components/LogEntry.astro';
+import FaqItem from '../components/FaqItem.astro';
+import GetStartedFlow from '../components/GetStartedFlow.astro';
+import { Icon } from 'astro-icon/components';
+import { getDeltaData } from '../data/versions';
+import { getSiteHost, getSiteUrl } from '../lib/site';
+
+const deltaData = await getDeltaData();
+const version = deltaData.android[0].version;
+const updatedDate = deltaData.android[0].released;
+const recentChanges = deltaData.android.slice(0, 5);
+const siteHost = getSiteHost(Astro);
+const siteUrl = getSiteUrl(Astro);
+
+const links = {
+  discord: 'https://discord.com/invite/deltax',
+  telegram: 'https://t.me/deltadyn',
+};
+
+const faqs = [
+  {
+    q: 'What is Delta Executor?',
+    a: "Delta Executor is a Roblox script executor, sometimes called an exploit or injector, that lets you run custom Lua scripts inside Roblox games. It's available free for Android, iOS, and PC through an emulator.",
+  },
+  {
+    q: 'Is Delta Executor safe to use?',
+    a: `Using any executor violates Roblox's Terms of Service and carries a real risk of account suspension. Delta is built to work against current Byfron/Hyperion detection and many users report long-term use without issues, but no executor can guarantee you'll never be flagged. Download only from ${siteHost} to avoid malware risks tied to fake or cloned versions.`,
+  },
+  {
+    q: "Why isn't Delta Executor working?",
+    a: "The most common causes are an outdated Roblox version, antivirus interference, or a Roblox update Delta hasn't caught up to yet.",
+  },
+  {
+    q: `Is ${siteHost} the official Delta Executor website?`,
+    a: `Yes. There are a number of unofficial sites and clones using similar names. Our only official domain is ${siteHost}.`,
+  },
+  {
+    q: "What's the difference between Delta Executor, Delta Exploit, and Delta X?",
+    a: 'These names are often used interchangeably across forums and YouTube videos to refer to the same software.',
+  },
+  {
+    q: 'Which Roblox executor is best?',
+    a: "This depends on your platform and what you need. Delta's main advantage is genuine mobile support, since many executors are PC-only.",
+  },
+  {
+    q: 'Does Delta Executor bypass Byfron or Hyperion?',
+    a: "Delta is built to work against Roblox's current Byfron/Hyperion anti-cheat detection. This is an ongoing process, not a one-time fix, since detection methods change with Roblox updates.",
+  },
+  {
+    q: 'Does Delta Executor work with script hubs like Owl Hub or Hoho Hub?',
+    a: "Compatibility with specific third-party script hubs can change from version to version. Check the changelog for your current version or ask in the Discord before relying on a specific hub.",
+  },
+  {
+    q: 'Is the Delta Executor APK safe to install?',
+    a: `The APK itself is the same kind of installable Android file every Android app uses outside the Play Store, it isn't inherently more dangerous than the format. What matters is the source: only download the APK from ${siteHost}. APKs from unofficial mirrors are the most common source of malware reports tied to this software.`,
+  },
+  {
+    q: 'Does Delta Executor cost anything?',
+    a: "No, Delta Executor is free to download and use, no payment required. The app does ask for a free key the first time you open it, that's covered in the next question.",
+  },
+  {
+    q: 'Why does Delta Executor ask for a key when I open it?',
+    a: "The first time you launch the app after installing, it shows a key entry popup with a link to get a free key. This is built into the app itself, not something on this website, so follow the link inside that popup rather than looking for a key page here. It's a one-time or periodic step depending on the app version, not a payment, just a verification step.",
+  },
+  {
+    q: 'What devices and OS versions does Delta Executor support?',
+    a: "Android 8.0 or newer, iOS 15.0 or newer, and PC through an Android emulator like BlueStacks or LDPlayer. We'd recommend at least 3 GB of RAM on mobile and 8 GB on a PC running an emulator.",
+  },
+  {
+    q: `How is ${siteHost} different from other Delta Executor APK download sites?`,
+    a: `${siteHost} is the only domain we operate. A number of unrelated sites use similar names and branding to look official, some are outdated mirrors, some exist specifically to distribute malware under the Delta Executor name. If a download link didn't come from this exact domain, treat it as unverified.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Delta Executor',
+    operatingSystem: 'Android, iOS',
+    applicationCategory: 'GameApplication',
+    softwareVersion: version,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description:
+      'Delta Executor is a third-party Roblox script executor for Android, iOS, and PC via emulator.',
+    url: `${siteUrl}/`,
+    screenshot: [
+      `${siteUrl}/screenshots/delta-executor-blox-fruits-script-list.webp`,
+      `${siteUrl}/screenshots/delta-executor-script-hub-execute-menu.webp`,
+      `${siteUrl}/screenshots/delta-executor-in-game-floating-menu.webp`,
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to get Delta Executor',
+    description: 'Four steps to download and start using Delta Executor, no key or account needed to download.',
+    step: [
+      {
+        '@type': 'HowToStep',
+        name: 'Choose your platform',
+        text: 'Android, iOS, or PC through an emulator. Same app either way.',
+        position: 1,
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Download direct',
+        text: 'No key, account, or payment to download. The link goes straight to the file.',
+        position: 2,
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Install it',
+        text: 'Standard install steps for your platform.',
+        position: 3,
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Open the app',
+        text: 'A key entry popup appears on first launch. Follow the link inside it to complete that step inside the app.',
+        position: 4,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Delta Executor',
+    url: siteUrl,
+    logo: `${siteUrl}/logo.webp`,
+    sameAs: [links.discord, links.telegram],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${siteUrl}/contact`,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${siteUrl}/`,
+      },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Delta Executor: Roblox Script Executor for Android & iOS"
+  description="Delta Executor is a free Roblox script executor for Android, iOS, and PC. Run scripts, skip the key-gateway grind, no fake 'undetected forever' promises here."
+  canonicalPath="/"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-wire">
+    <div class="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-28">
+      <img
+        src="/logo.webp"
+        alt="Delta Executor logo"
+        class="mx-auto h-24 w-24 sm:h-28 sm:w-28"
+        width="112"
+        height="112"
+      />
+      <p class="font-display mt-6 text-xs uppercase tracking-[0.2em] text-ink-text">
+        roblox script executor
+      </p>
+      <h1 class="font-display text-glow mt-4 text-4xl leading-tight text-paper sm:text-5xl">
+        Delta Executor: Roblox Script Executor
+      </h1>
+      <p class="mx-auto mt-5 max-w-xl text-base text-ink-text sm:text-lg">
+        Run Lua scripts in your favorite Roblox games. Built mobile-first for Android and iOS,
+        with PC support through an emulator.
+      </p>
+
+      <div class="mt-10">
+        <StatusBar version={version} updatedDate={updatedDate} />
+      </div>
+
+      <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href="/download/android"
+          class="font-display inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-token)] bg-signal px-6 py-3 text-sm text-ink transition-opacity hover:opacity-90 sm:w-auto"
+        >
+          <Icon name="simple-icons:android" class="h-4 w-4" />
+          Download for Android
+        </a>
+        <a
+          href="/download/ios"
+          class="font-display inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-sm text-paper transition-colors hover:border-signal sm:w-auto"
+        >
+          <Icon name="simple-icons:apple" class="h-4 w-4" />
+          Download for iOS
+        </a>
+        <a
+          href="/download/windows"
+          class="font-display inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-sm text-paper transition-colors hover:border-signal sm:w-auto"
+        >
+          <Icon name="lucide:monitor" class="h-4 w-4" />
+          PC / Mac via Emulator
+        </a>
+      </div>
+
+      <p class="mx-auto mt-6 max-w-xl text-xs text-ink-text">
+        Heads up: the app shows a key entry popup the first time you open it. More on that below.
+      </p>
+
+      <p class="mt-3 font-display text-xs text-ink-text">
+        official domain: <span class="text-paper">{siteHost}</span>. we do not operate under any other name.
+      </p>
+    </div>
+  </section>
+
+  <!-- About -->
+  <LogEntry filename="about.log" title="What Delta Executor actually does" accent="wire">
+    <p>
+      Delta Executor is a third-party Roblox script executor, distributed as an APK for Android
+      and as a sideloaded IPA for iOS. It lets you run custom LuaU scripts inside Roblox games to
+      change how those games behave: automating repetitive actions, adding visual overlays, or
+      unlocking gameplay options that aren't normally available.
+    </p>
+    <p>
+      Roblox runs its anti-cheat system, known as Byfron (now part of Hyperion), to detect and
+      block tools like this. Executors in this category, Delta included, work by trying to stay
+      ahead of how that detection evolves. That's an ongoing, moving target, not a solved problem,
+      for every executor in this space, not just this one.
+    </p>
+    <p>
+      It was built mobile-first, which sets it apart from most executors that only run on desktop.
+      Delta works natively on Android and iOS. PC and Mac users run the same Android APK through
+      an emulator, BlueStacks or LDPlayer on Windows, or a Mac-compatible Android emulator like
+      BlueStacks for Mac. That's what we mean by "Delta Executor for Windows" or "for Mac," since
+      there's no separate native desktop build for either, the underlying app is the same one.
+    </p>
+    <p>
+      Common use cases include auto-farming in grind-heavy games, ESP overlays to see player or
+      item locations, and basic automation scripts that handle repetitive tasks. You'll typically
+      see Delta discussed alongside games like Blox Fruits, Pet Simulator, Brookhaven, Da Hood,
+      Fisch, Arsenal, and similar high-traffic Roblox titles where scripted automation is common.
+    </p>
+    <p>
+      Some competing executors advertise a specific UNC (Unified Naming Convention) compatibility
+      percentage to market script support. We don't publish a synthetic number here, since we
+      can't independently verify how other tools calculate theirs, and a number we can't stand
+      behind isn't worth more than no number. Per-version script and game compatibility is listed
+      honestly in the changelog below instead.
+    </p>
+
+    <div class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4">
+      {[
+        ['Supported OS', 'Android, iOS, PC/Mac*'],
+        ['File size', '112-170 MB'],
+        ['Version', `v${version}`],
+        ['Updated', updatedDate],
+      ].map(([label, value]) => (
+        <div class="bg-ink-raised px-4 py-3">
+          <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/60">{label}</p>
+          <p class="font-display mt-1 text-sm text-paper">{value}</p>
+        </div>
+      ))}
+    </div>
+    <p class="text-xs text-ink-text/60">*PC or Mac, via an Android emulator. No native desktop build.</p>
+
+    <div class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4">
+      {[
+        ['Android minimum', 'Android 8.0+'],
+        ['iOS minimum', 'iOS 15.0+'],
+        ['RAM recommended', '3 GB+ (mobile), 8 GB+ (PC emulator)'],
+        ['Storage needed', '500 MB free'],
+      ].map(([label, value]) => (
+        <div class="bg-ink-raised px-4 py-3">
+          <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/60">{label}</p>
+          <p class="font-display mt-1 text-sm text-paper">{value}</p>
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+
+  <!-- Features -->
+  <LogEntry filename="features.log" title="Features" accent="wire">
+    <div class="grid gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-2">
+      {[
+        ['lucide:library', 'Script library', 'Built-in script hub with categories for popular games like Blox Fruits and Pet Simulator, no copy-pasting from external Pastebin links required.'],
+        ['lucide:smartphone', 'Cross platform', 'The same Android APK runs natively on phones and through an emulator on PC, no separate Windows download to maintain.'],
+        ['lucide:palette', 'UI themes', 'Switch between light and dark interface themes, and resize the in-game script panel.'],
+        ['lucide:download', 'Direct downloads', 'No key, account, or payment step to download. Links go straight to the file; the app itself asks for a free key on first launch.'],
+        ['lucide:refresh-cw', 'Update cadence', 'We aim to ship a patch within hours of a major Roblox update; see the real version history below for actual timing.'],
+        ['lucide:sparkles', 'Beginner friendly', 'One-tap script execution from the built-in hub; no scripting knowledge needed to run a pre-made script.'],
+      ].map(([icon, title, body]) => (
+        <div class="bg-ink-raised px-5 py-5">
+          <Icon name={icon} class="h-5 w-5 text-signal" />
+          <p class="font-display mt-3 text-sm text-paper">{title}</p>
+          <p class="mt-2 text-sm text-ink-text">{body}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-6 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">on HWID and account safety</p>
+      <p class="mt-2 text-sm text-ink-text">
+        Some executors advertise built-in HWID (hardware ID) spoofing as a ban-recovery feature.
+        We don't market a specific HWID spoofing claim here, since we'd rather not promise a
+        capability around ban evasion that we can't fully stand behind. The honest safety section
+        below covers what we can actually say about ban risk.
+      </p>
+    </div>
+
+    <div class="mt-4 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">see it in action</p>
+      <p class="mt-2 text-sm text-ink-text">
+        Real screenshots from Delta Executor running on Roblox: the script hub, the execute
+        menu, and the in-game floating controls.
+      </p>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        {[
+          {
+            src: '/screenshots/delta-executor-blox-fruits-script-list.webp',
+            alt: 'Delta Executor script hub showing a searchable list of verified Blox Fruits scripts with view counts',
+          },
+          {
+            src: '/screenshots/delta-executor-script-hub-execute-menu.webp',
+            alt: 'Delta Executor execute menu with options to run, open in editor, save, or copy a selected Roblox script',
+          },
+          {
+            src: '/screenshots/delta-executor-in-game-floating-menu.webp',
+            alt: 'Delta Executor in-game floating menu with Aura, Walk, and Dash controls active during Roblox gameplay',
+          },
+        ].map((img) => (
+          <img
+            src={img.src}
+            alt={img.alt}
+            width="800"
+            height="377"
+            loading="lazy"
+            class="rounded-[var(--radius-token)] border border-wire"
+          />
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-4 flex gap-3 rounded-[var(--radius-token)] border border-rust/40 bg-rust/5 px-4 py-4">
+      <Icon name="lucide:triangle-alert" class="h-4 w-4 shrink-0 text-rust" />
+      <p class="text-sm text-ink-text">
+        Downloading Delta Executor from unofficial sources puts your device at risk of malware
+        and your Roblox account at risk of being banned or compromised. Always use our official
+        download links at <span class="text-paper">{siteHost}</span> to make sure you're
+        getting the genuine version.
+      </p>
+    </div>
+  </LogEntry>
+
+  <!-- Honest safety section -->
+  <LogEntry filename="safety_check.log" title="Is Delta Executor safe? An honest answer" accent="rust">
+    <p>
+      Using any third-party script executor goes against
+      <a
+        href="https://en.help.roblox.com/hc/en-us/articles/115004647846"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-signal underline hover:no-underline"
+      >Roblox's Terms of Use</a>, and Roblox can ban accounts found using one. That risk is real,
+      and we're not going to pretend otherwise just to make a sale.
+    </p>
+    <p>
+      Roblox's anti-cheat system, Byfron, now operating under the broader Hyperion umbrella,
+      actively looks for executors like this one. Delta is built to work against current
+      detection methods, and many users report long-term use without issues. But this is a moving
+      target. Detection methods change with Roblox updates, and no executor, including this one,
+      can honestly guarantee permanent, undetectable status. Treat any site that claims otherwise,
+      including ours if we ever slip into that language, with skepticism.
+    </p>
+    <p>
+      If you choose to use Delta, use scripts responsibly and avoid obvious or disruptive cheating
+      in public servers, since that's the behavior most likely to get reported and reviewed.
+    </p>
+    <p>
+      If your antivirus software flags Delta as a threat, this is common across this entire
+      category of software, since executors interact with game memory in ways antivirus tools
+      are designed to flag. It doesn't necessarily mean the file is malicious, but it does mean
+      you should always confirm you downloaded it from <span class="text-paper">{siteHost}</span>
+      specifically before deciding whether to trust the warning.
+    </p>
+  </LogEntry>
+
+  <!-- Why Delta -->
+  <LogEntry filename="comparison.log" title="Delta vs. other executors" accent="wire">
+    <p>
+      Here's an honest comparison against the field, not a one-sided one.
+    </p>
+
+    {(() => {
+      const rows = [
+        ['Download', 'Direct link, no key or account step', 'Varies, some use key/ad-gateway systems'],
+        ['Mobile support', 'Native Android and iOS', 'Most are PC-only'],
+        ['Update cadence', 'Aims for same-day patches after Roblox updates', 'Varies by project, some lapse for weeks'],
+        ['Anti-cheat handling', 'Built to work against current Byfron/Hyperion detection, like any active executor', 'Same ongoing arms race, regardless of marketing claims'],
+        ['Support', 'Discord community and documentation', 'Varies, often community-run only'],
+      ];
+      return (
+        <>
+          {/* Mobile: stacked cards, no table, no horizontal scroll */}
+          <div class="mt-6 space-y-3 sm:hidden">
+            {rows.map(([label, delta, alt]) => (
+              <div class="rounded-[var(--radius-token)] border border-wire bg-ink-raised p-4">
+                <p class="font-display text-xs uppercase tracking-wider text-signal">{label}</p>
+                <div class="mt-3 space-y-2">
+                  <div>
+                    <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/70">Delta Executor</p>
+                    <p class="mt-0.5 text-sm text-paper">{delta}</p>
+                  </div>
+                  <div>
+                    <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/70">Typical alternatives</p>
+                    <p class="mt-0.5 text-sm text-ink-text">{alt}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop/tablet: real table */}
+          <div class="mt-6 hidden overflow-hidden rounded-[var(--radius-token)] border border-wire sm:block">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-wire bg-ink-raised font-display text-xs uppercase tracking-wider text-ink-text">
+                  <th class="px-4 py-3">What matters</th>
+                  <th class="px-4 py-3">Delta Executor</th>
+                  <th class="px-4 py-3">Typical alternatives</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr class="border-b border-wire last:border-0">
+                    {row.map((cell) => (
+                      <td class="px-4 py-3 text-ink-text">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      );
+    })()}
+    <p class="text-xs text-ink-text/60">
+      See the safety section above for the full picture on detection risk; the short version is
+      no executor can honestly promise permanent bypass.
+    </p>
+
+    <p class="mt-6">
+      People also ask how Delta compares to specific named executors like Fluxus, Solara, Codex,
+      and Arceus X. We don't have hands-on, current testing data on those tools to make a fair
+      side-by-side claim, and we'd rather say that plainly than guess. What we can say honestly:
+      Fluxus, Solara, and Codex are primarily PC-focused, while Delta's main differentiator is
+      genuine native mobile support on Android and iOS. If mobile support is what you need, that's
+      the real deciding factor regardless of how any of these tools compare on PC-only metrics.
+    </p>
+
+    <div class="mt-4 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">last verified working</p>
+      <p class="mt-2 text-sm text-ink-text">
+        v{version} was last confirmed working against the Roblox client version current as of{' '}
+        {updatedDate}. Anti-cheat detection changes with every Roblox update, so "working" is a
+        snapshot, not a permanent guarantee, check the changelog above for the most recent
+        confirmation before assuming an older version still works on the current Roblox build.
+      </p>
+    </div>
+  </LogEntry>
+
+  <!-- Direct download -->
+  <LogEntry filename="get_delta.log" title="Getting Delta Executor" accent="signal">
+    <p>
+      Four steps, no key, account, or payment to download. The only key step happens inside the
+      app itself, after install, not on this site.
+    </p>
+
+    <GetStartedFlow />
+
+    <p class="text-sm text-ink-text">
+      Pick your platform below, each page has the latest direct download link plus the full
+      version history.
+    </p>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      {[
+        ['Android', '/download/android'],
+        ['iOS', '/download/ios'],
+        ['PC (via emulator)', '/download/windows'],
+      ].map(([label, href]) => (
+        <a
+          href={href}
+          class="font-display rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-3 text-center text-sm text-paper transition-colors hover:border-signal"
+        >
+          {label}
+        </a>
+      ))}
+    </div>
+  </LogEntry>
+
+  <!-- Troubleshooting -->
+  <LogEntry filename="troubleshoot.log" title="Common issues and fixes" accent="wire">
+    <p>If Delta Executor isn't injecting or working, it usually comes down to one of these:</p>
+    <ul class="space-y-3 text-sm text-ink-text">
+      {[
+        "You're running an outdated version of Roblox. Update Roblox from the official app store first.",
+        'Your antivirus or device security settings are blocking the executor. Try temporarily disabling real-time protection during installation only.',
+        "A recent Roblox update hasn't been patched for yet. Check our Discord or changelog for update status before assuming something is broken on your end.",
+        `The app needs to be reinstalled. Uninstall completely, restart your device, then reinstall from ${siteHost}.`,
+      ].map((item) => (
+        <li class="flex gap-3">
+          <span class="font-display shrink-0 text-ink-text/70">--</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </LogEntry>
+
+  <!-- Trust and verification -->
+  <LogEntry filename="verify.log" title="Verify your download and who's behind this" accent="mono-green">
+    <p>
+      Given how many lookalike domains exist for this product, verifying what you downloaded
+      matters more than it would for most software. Here's how to actually check it, not just
+      take our word for it.
+    </p>
+
+    <div class="mt-4 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-paper">checking file integrity</p>
+      <p class="mt-2 text-sm text-ink-text">
+        Every release should ship with a published SHA-256 hash on its download page. After
+        downloading, run the file through a hash checker (built into Windows via
+        <code class="rounded-[var(--radius-token)] bg-ink px-1 py-0.5 text-xs text-paper">certutil -hashfile file.apk SHA256</code>,
+        or any free online SHA-256 tool) and compare it against the hash listed on the download
+        page for your version. If they don't match exactly, don't run the file, redownload it
+        from <span class="text-paper">{siteHost}</span> instead.
+      </p>
+    </div>
+
+    <div class="mt-4 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-paper">who runs this</p>
+      <p class="mt-2 text-sm text-ink-text">
+        This site is operated by the Delta Executor Team. We're a small, independent group, not
+        affiliated with Roblox Corporation in any way. You can reach us directly through Discord
+        or Telegram below, both are checked regularly, not abandoned channels.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-3">
+        <a
+          href={links.discord}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-display inline-flex items-center gap-2 rounded-[var(--radius-token)] border border-wire px-4 py-2 text-xs text-paper transition-colors hover:border-signal"
+        >
+          Discord
+        </a>
+        <a
+          href={links.telegram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-display inline-flex items-center gap-2 rounded-[var(--radius-token)] border border-wire px-4 py-2 text-xs text-paper transition-colors hover:border-signal"
+        >
+          Telegram
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-4">
+      <p class="font-display text-xs uppercase tracking-wider text-paper">recent changes (android)</p>
+      <ul class="mt-2 space-y-3 text-sm text-ink-text">
+        {recentChanges.map((v) => (
+          <li class="border-b border-wire pb-3 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-3">
+              <span class="font-display text-signal">v{v.version}</span>
+              <span class="font-display text-xs text-ink-text/60">{v.released}</span>
+              <span class="font-display text-xs text-ink-text/60">{v.fileSize}</span>
+            </div>
+            <ul class="mt-1.5 space-y-1">
+              {v.changelog.slice(0, 3).map((line) => (
+                <li class="flex gap-2 text-xs">
+                  <span class="text-signal">+</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3 text-xs text-ink-text/60">
+        iOS and Windows have their own version history on their download pages, since each
+        platform updates on its own schedule.
+      </p>
+      <a href="/download/android" class="font-display mt-3 inline-flex items-center gap-1 text-xs text-signal hover:underline">
+        Full release history
+        <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+      </a>
+    </div>
+  </LogEntry>
+
+  <!-- FAQ -->
+  <LogEntry filename="faq.log" title="Frequently asked questions" accent="wire">
+    <div>
+      {faqs.map((f) => (
+        <FaqItem question={f.q}>{f.a}</FaqItem>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

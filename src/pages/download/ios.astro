@@ -1,0 +1,221 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LogEntry from '../../components/LogEntry.astro';
+import VersionHistory from '../../components/VersionHistory.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import { Icon } from 'astro-icon/components';
+import { getDeltaData } from '../../data/versions';
+import { getSiteUrl, getBreadcrumbSchema } from '../../lib/site';
+
+const deltaData = await getDeltaData();
+const iosVersions = deltaData.ios;
+const latest = iosVersions[0];
+const siteUrl = getSiteUrl(Astro);
+
+const faqs = [
+  {
+    q: 'Why do I need a computer to install this on iPhone?',
+    a: "Apple doesn't allow installing apps outside the App Store without a developer certificate, so sideloading tools like AltStore need to run on a computer to sign the app for your device. After the first install, AltStore can refresh it over Wi-Fi without a cable.",
+  },
+  {
+    q: 'Why does the app stop working after a week?',
+    a: 'Free Apple developer certificates expire every 7 days, which is an Apple platform limit, not something specific to this app. AltStore can usually re-sign it automatically if it stays installed and connected periodically.',
+  },
+  {
+    q: 'Can I install this without a computer at all?',
+    a: 'Some direct-install methods exist that skip the computer step, but they tend to be less stable and shorter-lived than the AltStore method. The AltStore route below is the one we can actually support.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Delta Executor for iOS',
+    operatingSystem: 'iOS',
+    applicationCategory: 'GameApplication',
+    softwareVersion: latest.version,
+    fileSize: latest.fileSize,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${siteUrl}/download/ios`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Download', path: '/download' },
+    { name: 'iOS', path: '/download/ios' },
+  ]),
+];
+---
+
+<Layout
+  title={`Delta Executor for iOS v${latest.version}: Download & Sideload`}
+  description={`Download Delta Executor v${latest.version} for iOS. ${latest.fileSize}, released ${latest.released}. AltStore sideloading guide and full version history.`}
+  canonicalPath="/download/ios"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">
+        <a href="/download" class="hover:text-signal">download</a> / ios
+      </p>
+      <h1 class="font-display mt-2 text-3xl text-paper sm:text-4xl">
+        Delta Executor for iOS
+      </h1>
+      <p class="mt-4 max-w-xl text-ink-text">
+        No jailbreak required. Installed through AltStore, which needs a computer for the
+        first setup only.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        {latest.downloadUrl ? (
+          <a
+            href={latest.downloadUrl}
+            class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] bg-signal px-6 py-3 text-center text-sm text-ink transition-opacity hover:opacity-90"
+          >
+            <Icon name="lucide:download" class="h-4 w-4" />
+            Download v{latest.version} for iOS
+          </a>
+        ) : (
+          <span class="font-display rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-ink-text/60">
+            Download link not published yet
+          </span>
+        )}
+        <a
+          href="/download/android"
+          class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-paper transition-colors hover:border-signal"
+        >
+          <Icon name="simple-icons:android" class="h-4 w-4" />
+          On Android instead?
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <LogEntry filename="ios_versions.log" title="Latest release and version history" accent="signal">
+    <VersionHistory versions={iosVersions} platformLabel="iOS" />
+  </LogEntry>
+
+  <LogEntry filename="ios_install.log" title="How to install with AltStore" accent="wire">
+    <ol class="space-y-3 text-sm text-ink-text">
+      {[
+        'Download the IPA file from the button above.',
+        'Install AltServer on a Windows or Mac computer (one-time setup, free from altstore.io).',
+        'Connect your iPhone or iPad to that computer and open AltStore on the device.',
+        'Select the downloaded IPA file in AltStore to install it.',
+        'Trust the developer certificate: Settings, then General, then VPN & Device Management.',
+        'Open Delta Executor. A key entry popup will appear, follow the link inside it to get a free key, then enter it when prompted.',
+        'Keep AltServer running occasionally on Wi-Fi so AltStore can refresh the app before its 7-day certificate expires.',
+      ].map((step, i) => (
+        <li class="flex gap-3">
+          <span class="font-display shrink-0 text-signal">{String(i + 1).padStart(2, '0')}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  </LogEntry>
+
+  <LogEntry filename="ios_requirements.log" title="Requirements" accent="wire">
+    <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4">
+      {[
+        ['iOS version', '15.0 or newer'],
+        ['Free storage', '300 MB+'],
+        ['Jailbreak required', 'No'],
+        ['Computer needed', 'Once, for AltStore setup'],
+      ].map(([label, value]) => (
+        <div class="bg-ink-raised px-4 py-3">
+          <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/60">{label}</p>
+          <p class="font-display mt-1 text-sm text-paper">{value}</p>
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+
+  <LogEntry filename="ios_verify.log" title="Confirm it's actually working" accent="mono-green">
+    <p>
+      After trusting the certificate and opening Delta, the app icon should launch without an
+      "Untrusted Developer" warning. Once inside a Roblox game, the floating Delta icon appearing
+      on screen is the real confirmation, tap it to open the script hub and try running a script.
+    </p>
+    <p>
+      iOS sideloaded apps are tied to a 7-day certificate by design, this is an Apple platform
+      limit, not a Delta-specific restriction. If the app suddenly won't open partway through the
+      week, that's almost always the certificate expiring, not a bug, see the table below.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="ios_troubleshoot.log" title="Installation troubleshooting" accent="rust">
+    <p>
+      iOS sideloading has more moving parts than Android, most issues trace back to certificate
+      trust or AltServer's connection, not Delta itself.
+    </p>
+
+    {(() => {
+      const rows = [
+        ['"Untrusted Developer" on first open', 'Go to Settings, then General, then VPN & Device Management, and trust the developer profile listed there.'],
+        ['App greyed out / "Unable to Verify App"', 'Your 7-day certificate has expired. Open AltStore on your device while connected to the same Wi-Fi as AltServer to refresh it.'],
+        ['AltStore can\u2019t find AltServer', 'Make sure AltServer is actually running on your computer and both devices are on the same Wi-Fi network, not separate networks or mobile data.'],
+        ['Install fails partway through', 'Reconnect the USB cable (first install only) or retry over Wi-Fi once AltServer shows your device as connected.'],
+        ['App disappeared from the home screen', 'This usually means the certificate was revoked rather than expired. Reinstall the IPA fresh through AltStore.'],
+        ['Stuck on the key popup', 'Tap the link inside the popup itself, there\u2019s no separate key page on this website to search for.'],
+      ];
+      return (
+        <>
+          <div class="mt-4 space-y-3 sm:hidden">
+            {rows.map(([issue, fix]) => (
+              <div class="rounded-[var(--radius-token)] border border-wire bg-ink-raised p-4">
+                <p class="font-display text-xs uppercase tracking-wider text-rust">{issue}</p>
+                <p class="mt-2 text-sm text-ink-text">{fix}</p>
+              </div>
+            ))}
+          </div>
+          <div class="mt-4 hidden overflow-hidden rounded-[var(--radius-token)] border border-wire sm:block">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-wire bg-ink-raised font-display text-xs uppercase tracking-wider text-ink-text">
+                  <th class="px-4 py-3">What you're seeing</th>
+                  <th class="px-4 py-3">What to do</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr class="border-b border-wire last:border-0">
+                    {row.map((cell) => (
+                      <td class="px-4 py-3 text-ink-text">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      );
+    })()}
+
+    <p class="mt-4 text-xs text-ink-text/60">
+      Most of what's above is how AltStore and Apple's signing system work generally, not
+      something specific to Delta, the same certificate mechanics apply to any sideloaded app.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="faq.log" title="Frequently asked questions" accent="wire">
+    <div>
+      {faqs.map((f) => (
+        <FaqItem question={f.q}>{f.a}</FaqItem>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

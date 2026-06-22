@@ -1,0 +1,227 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LogEntry from '../../components/LogEntry.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import { Icon } from 'astro-icon/components';
+import { getDeltaData } from '../../data/versions';
+import { getSiteHost, getBreadcrumbSchema } from '../../lib/site';
+
+const deltaData = await getDeltaData();
+const androidVersions = deltaData.android;
+const latest = androidVersions[0];
+const siteHost = getSiteHost(Astro);
+const faqs = [
+  {
+    q: 'Is Delta Executor available as a native Windows application?',
+    a: 'No. Delta Executor is built for Android and iOS only. On Windows, you run the Android version through an emulator, which provides the same functionality as the mobile app.',
+  },
+  {
+    q: 'Which emulator works best?',
+    a: 'BlueStacks 5 and LDPlayer 9 are the two most commonly used with Delta. BlueStacks is more beginner-friendly; LDPlayer tends to use fewer system resources.',
+  },
+  {
+    q: 'Why is my emulator running slowly?',
+    a: 'This is almost always virtualization being disabled in BIOS, or too little RAM allocated to the emulator. Enable VT-x (Intel) or AMD-V (AMD) in your BIOS settings, and give the emulator at least 4GB of RAM.',
+  },
+  {
+    q: 'Can I use Delta on PC and mobile at the same time?',
+    a: "Yes, you can install it on multiple devices independently, since each install runs its own copy of the app with no account or session tying them together.",
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to run Delta Executor on Windows PC',
+    description: 'A guide to running Delta Executor on Windows using an Android emulator.',
+    totalTime: 'PT15M',
+    estimatedCost: { '@type': 'MonetaryAmount', currency: 'USD', value: '0' },
+    supply: [
+      { '@type': 'HowToSupply', name: 'Windows PC with 8GB+ RAM' },
+      { '@type': 'HowToSupply', name: 'Android emulator (BlueStacks or LDPlayer)' },
+      { '@type': 'HowToSupply', name: 'Delta Executor Android APK' },
+    ],
+    step: [
+      { '@type': 'HowToStep', name: 'Install an Android emulator', text: 'Download and install BlueStacks 5 or LDPlayer 9.', position: 1 },
+      { '@type': 'HowToStep', name: 'Configure the emulator', text: 'Allocate at least 4GB RAM and enable virtualization in BIOS.', position: 2 },
+      { '@type': 'HowToStep', name: 'Download Delta Executor', text: `Download the Android APK from ${siteHost}.`, position: 3 },
+      { '@type': 'HowToStep', name: 'Install in the emulator', text: 'Drag and drop the APK into the emulator window.', position: 4 },
+      { '@type': 'HowToStep', name: 'Install Roblox', text: 'Install Roblox from the Play Store inside the emulator.', position: 5 },
+      { '@type': 'HowToStep', name: 'Launch and activate', text: 'Open Delta Executor, follow the in-app key popup to get a free key, then start using it.', position: 6 },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Download', path: '/download' },
+    { name: 'Windows', path: '/download/windows' },
+  ]),
+];
+---
+
+<Layout
+  title={`Delta Executor for PC v${latest.version}: Emulator Setup`}
+  description="Run Delta Executor on Windows PC using an Android emulator. Step-by-step BlueStacks and LDPlayer setup, requirements, and troubleshooting."
+  canonicalPath="/download/windows"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">
+        <a href="/download" class="hover:text-signal">download</a> / windows
+      </p>
+      <h1 class="font-display mt-2 text-3xl text-paper sm:text-4xl">
+        Delta Executor on Windows PC
+      </h1>
+      <p class="mt-4 max-w-xl text-ink-text">
+        Delta Executor doesn't have a native Windows build. You run the Android version through
+        an emulator, which gives you the full app on a bigger screen with keyboard and mouse.
+        Setup takes about 15 minutes.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a
+          href="/download/android"
+          class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] bg-signal px-6 py-3 text-center text-sm text-ink transition-opacity hover:opacity-90"
+        >
+          <Icon name="simple-icons:android" class="h-4 w-4" />
+          Get the Android APK (v{latest.version})
+        </a>
+        <a
+          href="https://www.bluestacks.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-paper transition-colors hover:border-signal"
+        >
+          <Icon name="lucide:external-link" class="h-4 w-4" />
+          Get BlueStacks
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <LogEntry filename="pc_requirements.log" title="What you need" accent="wire">
+    <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4">
+      {[
+        ['OS', 'Windows 10 or 11'],
+        ['RAM', '8 GB+ (16 GB recommended)'],
+        ['Storage', '10 GB free'],
+        ['Virtualization', 'Enabled in BIOS'],
+      ].map(([label, value]) => (
+        <div class="bg-ink-raised px-4 py-3">
+          <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/60">{label}</p>
+          <p class="font-display mt-1 text-sm text-paper">{value}</p>
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+
+  <LogEntry filename="pc_setup.log" title="Setup steps" accent="signal">
+    <ol class="space-y-3 text-sm text-ink-text">
+      {[
+        'Download and install BlueStacks 5 or LDPlayer 9 from their official sites.',
+        'Open the emulator settings and allocate at least 4GB RAM and 4 CPU cores.',
+        'Enable virtualization in your BIOS if you haven\'t already: VT-x for Intel, AMD-V for AMD.',
+        `Download the Delta Executor Android APK (v${latest.version}) from the link above.`,
+        'Drag and drop the APK file into the emulator window to install it, or use "Install APK" in the sidebar.',
+        'Open the Play Store inside the emulator and install Roblox.',
+        'Launch Delta Executor from the emulator. A key entry popup will appear, follow the link inside it to get a free key, then enter it when prompted.',
+      ].map((step, i) => (
+        <li class="flex gap-3">
+          <span class="font-display shrink-0 text-signal">{String(i + 1).padStart(2, '0')}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  </LogEntry>
+
+  <LogEntry filename="pc_verify.log" title="Confirm it's actually working" accent="mono-green">
+    <p>
+      Once you're inside a Roblox game running through the emulator, the floating Delta icon
+      appearing over the game window is the real sign the install worked. Open the script hub from
+      there and try running any script, if it executes, you're set.
+    </p>
+    <p>
+      If the emulator feels sluggish even after this, that's almost always allocated RAM/CPU
+      being too low for your actual hardware, revisit the emulator's performance settings rather
+      than assuming Delta itself is the cause.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="pc_troubleshoot.log" title="Installation troubleshooting" accent="rust">
+    <p>
+      Most PC issues come from the emulator layer itself rather than Delta, since the same APK
+      runs fine on a real Android phone. Match what you're seeing below.
+    </p>
+
+    {(() => {
+      const rows = [
+        ['Emulator won\u2019t start / black screen', 'Virtualization (VT-x/AMD-V) is likely disabled in your BIOS. Enable it, restart, then relaunch the emulator.'],
+        ['APK won\u2019t install (drag and drop does nothing)', 'Use the emulator\u2019s own "Install APK" button in the sidebar instead, drag-and-drop support varies by emulator version.'],
+        ['Severe lag or stuttering', 'Increase allocated RAM and CPU cores in the emulator\u2019s settings, then fully restart the emulator, not just the app.'],
+        ['Roblox won\u2019t open inside the emulator', 'Make sure you installed Roblox through the emulator\u2019s own Play Store, not a separately downloaded APK, mismatched versions cause this.'],
+        ['Delta icon never appears in-game', 'Confirm the emulator is set to a supported Android image (most current BlueStacks/LDPlayer defaults work); older custom images can block the overlay.'],
+        ['Antivirus deletes or blocks the APK', 'Expected for this category of software; temporarily allow the file during install only, then re-enable normal scanning.'],
+        ['Stuck on the key popup', 'Tap the link inside the popup itself, the key step happens in the app, there\u2019s no separate key page on this website.'],
+      ];
+      return (
+        <>
+          <div class="mt-4 space-y-3 sm:hidden">
+            {rows.map(([issue, fix]) => (
+              <div class="rounded-[var(--radius-token)] border border-wire bg-ink-raised p-4">
+                <p class="font-display text-xs uppercase tracking-wider text-rust">{issue}</p>
+                <p class="mt-2 text-sm text-ink-text">{fix}</p>
+              </div>
+            ))}
+          </div>
+          <div class="mt-4 hidden overflow-hidden rounded-[var(--radius-token)] border border-wire sm:block">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-wire bg-ink-raised font-display text-xs uppercase tracking-wider text-ink-text">
+                  <th class="px-4 py-3">What you're seeing</th>
+                  <th class="px-4 py-3">What to do</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr class="border-b border-wire last:border-0">
+                    {row.map((cell) => (
+                      <td class="px-4 py-3 text-ink-text">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      );
+    })()}
+
+    <p class="mt-4 text-xs text-ink-text/60">
+      Comparing notes with the Android troubleshooting page can help too, since the underlying
+      app is identical, only the emulator layer differs.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="faq.log" title="Frequently asked questions" accent="wire">
+    <div>
+      {faqs.map((f) => (
+        <FaqItem question={f.q}>{f.a}</FaqItem>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

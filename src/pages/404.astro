@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import { Icon } from 'astro-icon/components';
+import { getSiteHost } from '../lib/site';
+
+const siteHost = getSiteHost(Astro);
+---
+
+<Layout
+  title="404: Page Not Found | Delta Executor"
+  description={`This page doesn't exist on ${siteHost}. Find the download, support, or info pages you're looking for.`}
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 sm:py-28">
+      <p class="font-display text-xs uppercase tracking-[0.2em] text-rust">error</p>
+      <h1 class="font-display mt-4 text-4xl text-paper sm:text-5xl">404</h1>
+      <p class="mx-auto mt-4 max-w-md text-ink-text">
+        This page doesn't exist on our site. If you followed a link to get here, it may be
+        outdated, or you may have landed on an unofficial clone rather than{' '}
+        <span class="text-paper">{siteHost}</span>.
+      </p>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href="/"
+          class="font-display w-full rounded-[var(--radius-token)] bg-signal px-6 py-3 text-center text-sm text-ink transition-opacity hover:opacity-90 sm:w-auto"
+        >
+          Go to homepage
+        </a>
+        <a
+          href="/download"
+          class="font-display inline-flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-paper transition-colors hover:border-signal sm:w-auto"
+        >
+          <Icon name="lucide:download" class="h-3.5 w-3.5" />
+          Go to downloads
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <LogEntry filename="not_found.log" title="Where you might be looking for" accent="wire">
+    <div class="grid gap-3 sm:grid-cols-2">
+      {[
+        ['Download for Android', '/download/android'],
+        ['Download for iOS', '/download/ios'],
+        ['PC via emulator', '/download/windows'],
+        ['About us', '/about'],
+        ['Contact', '/contact'],
+        ['Terms, Privacy, Disclaimer', '/terms'],
+      ].map(([label, href]) => (
+        <a
+          href={href}
+          class="font-display rounded-[var(--radius-token)] border border-wire bg-ink-raised px-4 py-3 text-sm text-paper transition-colors hover:border-signal"
+        >
+          {label}
+        </a>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

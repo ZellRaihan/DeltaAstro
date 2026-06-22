@@ -1,0 +1,38 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Download', href: '/download' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
+---
+
+<header class="sticky top-0 z-50 border-b border-wire bg-ink/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5">
+      <img src="/logo.webp" alt="Delta Executor" class="h-8 w-8" width="32" height="32" />
+      <span class="font-display text-sm tracking-tight text-paper">Delta Executor</span>
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="font-display text-xs uppercase tracking-wider text-ink-text transition-colors hover:text-signal"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <a
+      href="/download"
+      class="font-display inline-flex items-center gap-1.5 rounded-[var(--radius-token)] border border-signal px-4 py-2 text-xs uppercase tracking-wider text-signal transition-colors hover:bg-signal hover:text-ink md:inline-flex"
+    >
+      <Icon name="lucide:download" class="h-3.5 w-3.5" />
+      Download
+    </a>
+  </div>
+</header>

@@ -1,0 +1,144 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import { Icon } from 'astro-icon/components';
+import { getDeltaData } from '../data/versions';
+import { getBreadcrumbSchema } from '../lib/site';
+
+const deltaData = await getDeltaData();
+const androidLatest = deltaData.android[0];
+const iosLatest = deltaData.ios[0];
+
+const jsonLd = [
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Download', path: '/download' },
+  ]),
+];
+
+const platforms = [
+  {
+    key: 'android',
+    label: 'Android',
+    href: '/download/android',
+    version: androidLatest.version,
+    size: androidLatest.fileSize,
+    note: 'No root required',
+  },
+  {
+    key: 'ios',
+    label: 'iOS',
+    href: '/download/ios',
+    version: iosLatest.version,
+    size: iosLatest.fileSize,
+    note: 'No jailbreak required',
+  },
+  {
+    key: 'windows',
+    label: 'Windows PC',
+    href: '/download/windows',
+    version: androidLatest.version,
+    size: 'via emulator',
+    note: '15 min setup',
+  },
+];
+---
+
+<Layout
+  title="Download Delta Executor: Android, iOS, and PC"
+  description="Choose your platform to download Delta Executor. We detect your device automatically, or pick manually below."
+  canonicalPath="/download"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-4xl px-4 py-14 text-center sm:px-6">
+      <h1 class="font-display text-3xl text-paper sm:text-4xl">Download Delta Executor</h1>
+      <p class="mx-auto mt-4 max-w-xl text-ink-text">
+        We try to detect your device below. If we get it wrong, or you're setting this up for a
+        different device than the one you're on right now, just pick the right platform manually.
+      </p>
+
+      <!-- Detected platform banner, filled in by client-side script, real device detection not present on the old site at all -->
+      <div
+        id="detected-banner"
+        class="mx-auto mt-8 hidden max-w-md rounded-[var(--radius-token)] border border-signal/40 bg-ink-raised px-5 py-4 text-left"
+      >
+        <p class="font-display text-xs uppercase tracking-wider text-signal">detected your device</p>
+        <p id="detected-text" class="font-display mt-1 text-paper"></p>
+        <a
+          id="detected-link"
+          href="#"
+          class="font-display mt-3 inline-block rounded-[var(--radius-token)] bg-signal px-5 py-2 text-xs text-ink transition-opacity hover:opacity-90"
+        >
+          Continue
+        </a>
+      </div>
+
+      <div
+        id="desktop-notice"
+        class="mx-auto mt-8 hidden max-w-md rounded-[var(--radius-token)] border border-wire bg-ink-raised px-5 py-4 text-left text-sm text-ink-text"
+      >
+        <p class="font-display text-xs uppercase tracking-wider text-paper">you're on a desktop browser</p>
+        <p class="mt-2">
+          Delta Executor's APK and IPA files install on phones, not desktop browsers directly.
+          If this PC is where you actually want to run it, use the Windows emulator guide.
+          If you're just browsing on PC but plan to install on your phone, pick Android or iOS
+          below and we'll point you to the right file (you can transfer it over or open the link
+          on your phone instead).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <LogEntry filename="platforms.log" title="Or choose manually" accent="wire">
+    <div class="grid gap-4 sm:grid-cols-3">
+      {platforms.map((p) => (
+        <a
+          href={p.href}
+          class="group block rounded-[var(--radius-token)] border border-wire bg-ink-raised p-5 transition-colors hover:border-signal"
+        >
+          <p class="font-display text-sm text-paper">{p.label}</p>
+          <p class="font-display mt-2 text-xs text-ink-text/60">v{p.version} &middot; {p.size}</p>
+          <p class="mt-3 text-xs text-ink-text">{p.note}</p>
+          <p class="font-display mt-4 inline-flex items-center gap-1 text-xs text-signal group-hover:underline">
+            View
+            <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+          </p>
+        </a>
+      ))}
+    </div>
+  </LogEntry>
+
+  <script>
+    // Real device detection, the old site never adapted to the visitor's actual
+    // device at all and just defaulted everything to Android via a URL param.
+    (function () {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/.test(ua);
+      const isAndroid = /Android/.test(ua);
+      const isDesktop = !isIOS && !isAndroid;
+
+      const detectedBanner = document.getElementById('detected-banner');
+      const desktopNotice = document.getElementById('desktop-notice');
+      const detectedText = document.getElementById('detected-text');
+      const detectedLink = document.getElementById('detected-link');
+
+      if (isAndroid && detectedBanner && detectedText && detectedLink) {
+        detectedText.textContent = 'Android device';
+        detectedLink.setAttribute('href', '/download/android');
+        detectedBanner.classList.remove('hidden');
+      } else if (isIOS && detectedBanner && detectedText && detectedLink) {
+        detectedText.textContent = 'iPhone or iPad';
+        detectedLink.setAttribute('href', '/download/ios');
+        detectedBanner.classList.remove('hidden');
+      } else if (isDesktop && desktopNotice) {
+        desktopNotice.classList.remove('hidden');
+      }
+    })();
+  </script>
+</Layout>

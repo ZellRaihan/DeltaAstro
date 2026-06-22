@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import FaqItem from '../components/FaqItem.astro';
+import { Icon } from 'astro-icon/components';
+import { getSiteUrl, getBreadcrumbSchema } from '../lib/site';
+
+const siteUrl = getSiteUrl(Astro);
+
+const channels = [
+  {
+    name: 'Discord',
+    href: 'https://discord.com/invite/deltax',
+    description: 'Best for quick questions, bug reports, and general support. Most active channel.',
+  },
+  {
+    name: 'Telegram',
+    href: 'https://t.me/deltadyn',
+    description: 'Alternative channel if you prefer Telegram or Discord is down.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Do you have an email address?',
+    a: "We don't monitor a support inbox closely enough to make email a reliable channel, so we're not listing one here just to have one. Discord and Telegram are what we actually check.",
+  },
+  {
+    q: 'How fast will I get a response?',
+    a: "Depends on volume, but Discord is generally faster since it's where most of the team and community activity is.",
+  },
+  {
+    q: "Is there a way to verify I'm talking to the real team?",
+    a: 'The Discord and Telegram links on this page and in the footer are the official ones. Be cautious of anyone DMing you first claiming to be Delta Executor staff, that pattern is common in impersonation scams across this category of software.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Contact Delta Executor',
+    url: `${siteUrl}/contact`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact' },
+  ]),
+];
+---
+
+<Layout
+  title="Contact Delta Executor: Discord & Telegram"
+  description="Reach the Delta Executor team through Discord or Telegram for support, bug reports, or general questions."
+  canonicalPath="/contact"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+      <h1 class="font-display text-3xl text-paper sm:text-4xl">Contact us</h1>
+      <p class="mx-auto mt-4 max-w-md text-ink-text">
+        We don't run a contact form. Forms like that are easy to leave unmonitored, and we'd
+        rather point you somewhere we actually check.
+      </p>
+    </div>
+  </section>
+
+  <LogEntry filename="channels.log" title="Where to reach us" accent="signal">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {channels.map((c) => (
+        <a
+          href={c.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block rounded-[var(--radius-token)] border border-wire bg-ink-raised p-5 transition-colors hover:border-signal"
+        >
+          <p class="font-display text-sm text-paper">{c.name}</p>
+          <p class="mt-2 text-sm text-ink-text">{c.description}</p>
+          <p class="font-display mt-4 inline-flex items-center gap-1 text-xs text-signal group-hover:underline">
+            Open
+            <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+          </p>
+        </a>
+      ))}
+    </div>
+  </LogEntry>
+
+  <LogEntry filename="what_to_include.log" title="What to include" accent="wire">
+    <p>For faster help, especially with bugs, include:</p>
+    <ul class="space-y-2 text-sm text-ink-text">
+      {[
+        'Your platform (Android, iOS, or PC via emulator)',
+        'The Delta Executor version you\'re running',
+        'What you expected to happen vs. what actually happened',
+        'Any error message text, exactly as shown',
+      ].map((item) => (
+        <li class="flex gap-2">
+          <span class="text-signal">-</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </LogEntry>
+
+  <LogEntry filename="faq.log" title="Frequently asked questions" accent="wire">
+    <div>
+      {faqs.map((f) => (
+        <FaqItem question={f.q}>{f.a}</FaqItem>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

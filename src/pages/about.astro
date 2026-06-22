@@ -1,0 +1,97 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import { getSiteUrl, getSiteHost, getBreadcrumbSchema } from '../lib/site';
+
+const siteUrl = getSiteUrl(Astro);
+const siteHost = getSiteHost(Astro);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About Delta Executor',
+    url: `${siteUrl}/about`,
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about' },
+  ]),
+];
+---
+
+<Layout
+  title="About Delta Executor: Who Maintains It"
+  description="Who maintains Delta Executor, what we actually build, and how we approach safety and honesty in a category full of overstated claims."
+  canonicalPath="/about"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+      <img src="/logo.webp" alt="Delta Executor" class="mx-auto h-20 w-20" width="80" height="80" />
+      <h1 class="font-display mt-6 text-3xl text-paper sm:text-4xl">About Delta Executor</h1>
+      <p class="mx-auto mt-4 max-w-lg text-ink-text">
+        We maintain a Roblox script executor and try to be straightforward about what it is,
+        what it can't promise, and who's actually behind it.
+      </p>
+    </div>
+  </section>
+
+  <LogEntry filename="who_we_are.log" title="Who runs this" accent="mono-green">
+    <p>
+      Delta Executor is maintained by a small, independent team. We're not affiliated with Roblox
+      Corporation in any way, and we don't claim to be. Right now we're not naming individual
+      team members on this page, and we'd rather leave that section out than fill it with
+      placeholder bios, which is a pattern common across this category of site and one we
+      specifically avoid.
+    </p>
+    <p>
+      You can reach us directly through Discord or Telegram, both linked in the footer of every
+      page. We check both regularly. If you want to verify you're dealing with the real team
+      rather than an impersonator, those two links plus this domain, {siteHost}, are the
+      ones to trust.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="what_we_build.log" title="What we actually build" accent="wire">
+    <p>
+      Delta Executor is a Roblox script executor for Android, iOS, and PC through an emulator.
+      It lets you run Lua scripts inside Roblox games, which is functionality outside what Roblox
+      officially supports. We're direct about that on the homepage rather than dressing it up.
+    </p>
+    <p>
+      We update it to keep working against Roblox's evolving Byfron/Hyperion anti-cheat detection,
+      keep the download itself direct with no key or account step, and try to document the real
+      tradeoffs (ban risk, the app's in-app key step, antivirus false positives) rather than
+      pretending they don't exist.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="approach.log" title="How we approach safety and honesty" accent="signal">
+    <p>
+      This space is full of sites that claim to be "100% undetected" or "completely safe."
+      We don't make that claim, because it isn't true for any executor, including this one.
+      Roblox can ban accounts found using third-party tools, and we say that plainly on the
+      homepage rather than burying it in a disclaimer nobody reads.
+    </p>
+    <p>
+      We'd rather lose a download from someone who wanted to hear "totally safe" than build trust
+      on a claim we can't back up. If you're looking for a more cautious path into Roblox
+      scripting, Roblox's own Roblox Studio is the legitimate route, and we say that on the
+      homepage too.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="contact_us.log" title="Get in touch" accent="wire">
+    <p>
+      Questions, bug reports, or just want to verify you're on the right site? Use the
+      <a href="/contact" class="text-signal underline hover:no-underline">contact page</a>,
+      or reach us directly through Discord or Telegram in the footer below.
+    </p>
+  </LogEntry>
+</Layout>

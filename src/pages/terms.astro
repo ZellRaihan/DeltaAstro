@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LogEntry from '../components/LogEntry.astro';
+import { getSiteUrl, getBreadcrumbSchema } from '../lib/site';
+
+const lastUpdated = '2026-06-20';
+const siteUrl = getSiteUrl(Astro);
+
+const sections = [
+  {
+    title: '1. Acceptance of Terms',
+    body: 'By downloading, installing, or using Delta Executor ("the Software"), you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not download, install, or use the Software.',
+  },
+  {
+    title: '2. License Grant',
+    body: 'Subject to these Terms, we grant you a limited, non-exclusive, non-transferable, revocable license to use the Software for personal, non-commercial purposes. This license does not include the right to copy, modify, distribute, sell, lease, sublicense, or transfer the Software or any portion of it.',
+  },
+  {
+    title: '3. User Conduct',
+    body: 'You agree not to use the Software to:',
+    list: [
+      'Violate any applicable laws or regulations',
+      'Infringe upon the rights of others',
+      'Distribute malware, viruses, or other harmful code',
+      'Attempt to gain unauthorized access to any service, account, or network',
+      'Interfere with or disrupt the integrity or performance of the Software',
+      'Engage in any activity that could harm minors',
+      'Sell, resell, or commercially exploit the Software',
+    ],
+  },
+  {
+    title: '4. Intellectual Property',
+    body: 'The Software, including its content, features, and functionality, is owned by us and protected by copyright, trademark, and other intellectual property laws. You may not use our trademarks, logos, or other proprietary materials without our prior written consent.',
+  },
+  {
+    title: '5. Third-Party Content',
+    body: 'The Software may allow access to third-party content, websites, or services. We do not endorse, control, or assume responsibility for any third-party content, and you access it at your own risk.',
+  },
+  {
+    title: '6. Disclaimer of Warranties',
+    body: 'THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SOFTWARE WILL FUNCTION UNINTERRUPTED, SECURE, OR AVAILABLE AT ANY PARTICULAR TIME; THAT ANY ERRORS OR DEFECTS WILL BE CORRECTED; OR THAT THE SOFTWARE IS FREE OF VIRUSES OR OTHER HARMFUL COMPONENTS.',
+  },
+  {
+    title: '7. Limitation of Liability',
+    body: 'IN NO EVENT SHALL WE BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM YOUR ACCESS TO OR USE OF, OR INABILITY TO ACCESS OR USE, THE SOFTWARE.',
+  },
+  {
+    title: '8. Indemnification',
+    body: 'You agree to defend, indemnify, and hold us harmless from any claims, liabilities, damages, losses, and expenses, including reasonable attorney fees, arising out of or connected with your access to or use of the Software or your violation of these Terms.',
+  },
+  {
+    title: '9. Termination',
+    body: 'We may terminate or suspend your access to the Software immediately, without prior notice, for any reason, including if you breach these Terms. Upon termination, your right to use the Software ends immediately.',
+  },
+  {
+    title: '10. Governing Law',
+    body: 'These Terms are governed by and construed in accordance with the laws of the jurisdiction in which we operate, without regard to conflict of law provisions.',
+  },
+  {
+    title: '11. Changes to Terms',
+    body: 'We reserve the right to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days notice before new terms take effect. What constitutes a material change is determined at our discretion.',
+  },
+  {
+    title: '12. Contact Us',
+    body: 'If you have any questions about these Terms, please contact us through our Discord, Telegram, or the contact page.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Terms and Conditions',
+    url: `${siteUrl}/terms`,
+    dateModified: lastUpdated,
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Terms', path: '/terms' },
+  ]),
+];
+---
+
+<Layout
+  title="Delta Executor: Terms and Conditions"
+  description="Terms and conditions for using Delta Executor: license, user conduct, liability, and your rights as a user."
+  canonicalPath="/terms"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <h1 class="font-display text-3xl text-paper sm:text-4xl">Terms and Conditions</h1>
+      <p class="mt-3 font-display text-xs text-ink-text">Last updated: {lastUpdated}</p>
+    </div>
+  </section>
+
+  <LogEntry filename="terms.log" title="Terms" accent="wire">
+    <div class="space-y-6">
+      {sections.map((s) => (
+        <div>
+          <h2 class="font-display text-sm text-paper">{s.title}</h2>
+          <p class="mt-2 text-sm text-ink-text">{s.body}</p>
+          {s.list && (
+            <ul class="mt-2 space-y-1.5 text-sm text-ink-text">
+              {s.list.map((item) => (
+                <li class="flex gap-2">
+                  <span class="text-signal">-</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

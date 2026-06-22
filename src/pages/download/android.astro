@@ -1,0 +1,223 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LogEntry from '../../components/LogEntry.astro';
+import VersionHistory from '../../components/VersionHistory.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import { Icon } from 'astro-icon/components';
+import { getDeltaData } from '../../data/versions';
+import { getSiteUrl, getSiteHost, getBreadcrumbSchema } from '../../lib/site';
+
+const deltaData = await getDeltaData();
+const androidVersions = deltaData.android;
+const latest = androidVersions[0];
+const siteUrl = getSiteUrl(Astro);
+const siteHost = getSiteHost(Astro);
+
+const faqs = [
+  {
+    q: 'Can I install Delta Executor for Android on a desktop computer?',
+    a: "The APK itself is built for Android, not Windows or macOS directly. If you're on a desktop, use an Android emulator (see our PC setup guide) or transfer the APK to your Android phone first.",
+  },
+  {
+    q: 'Do I need to enable anything special to install this?',
+    a: 'Yes. Android blocks installs from outside the Play Store by default. Go to Settings, then Security, and enable "Install from Unknown Sources" before opening the downloaded file.',
+  },
+  {
+    q: 'Why does Google Play Protect warn me during install?',
+    a: `Play Protect flags any app that modifies game behavior, which is what an executor does by design. This is expected for this category of software, not a sign the file itself is unsafe, provided you downloaded it from ${siteHost}.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Delta Executor for Android',
+    operatingSystem: 'Android',
+    applicationCategory: 'GameApplication',
+    softwareVersion: latest.version,
+    fileSize: latest.fileSize,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${siteUrl}/download/android`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  getBreadcrumbSchema(Astro, [
+    { name: 'Home', path: '/' },
+    { name: 'Download', path: '/download' },
+    { name: 'Android', path: '/download/android' },
+  ]),
+];
+---
+
+<Layout
+  title={`Delta Executor for Android v${latest.version}: Download & Install`}
+  description={`Download Delta Executor v${latest.version} for Android. ${latest.fileSize}, released ${latest.released}. Step-by-step install guide and full version history.`}
+  canonicalPath="/download/android"
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </Fragment>
+
+  <section class="border-b border-wire">
+    <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <p class="font-display text-xs uppercase tracking-wider text-ink-text">
+        <a href="/download" class="hover:text-signal">download</a> / android
+      </p>
+      <h1 class="font-display mt-2 text-3xl text-paper sm:text-4xl">
+        Delta Executor for Android
+      </h1>
+      <p class="mt-4 max-w-xl text-ink-text">
+        Native Android support, no root required. Download the latest version below or check
+        older releases further down this page.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        {latest.downloadUrl ? (
+          <a
+            href={latest.downloadUrl}
+            class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] bg-signal px-6 py-3 text-center text-sm text-ink transition-opacity hover:opacity-90"
+          >
+            <Icon name="lucide:download" class="h-4 w-4" />
+            Download v{latest.version} for Android
+          </a>
+        ) : (
+          <span class="font-display rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-ink-text/60">
+            Download link not published yet
+          </span>
+        )}
+        <a
+          href="/download/windows"
+          class="font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-token)] border border-wire px-6 py-3 text-center text-sm text-paper transition-colors hover:border-signal"
+        >
+          <Icon name="lucide:monitor" class="h-4 w-4" />
+          On a PC instead? See the emulator guide
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <LogEntry filename="android_versions.log" title="Latest release and version history" accent="signal">
+    <VersionHistory versions={androidVersions} platformLabel="Android" />
+  </LogEntry>
+
+  <LogEntry filename="android_install.log" title="How to install" accent="wire">
+    <ol class="space-y-3 text-sm text-ink-text">
+      {[
+        'Download the APK file from the button above.',
+        'Open Settings, then Security, and enable "Install from Unknown Sources."',
+        'Open the downloaded APK file and tap Install.',
+        'If Play Protect shows a warning, select "Install Anyway." This is expected for executors.',
+        'Wait for the installation to finish, then open Delta Executor from your app drawer.',
+        'Grant the permissions it asks for. A key entry popup will appear, follow the link inside it to get a free key, then enter it when prompted.',
+        "You're ready to use it with Roblox.",
+      ].map((step, i) => (
+        <li class="flex gap-3">
+          <span class="font-display shrink-0 text-signal">{String(i + 1).padStart(2, '0')}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  </LogEntry>
+
+  <LogEntry filename="android_requirements.log" title="Requirements" accent="wire">
+    <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-token)] border border-wire sm:grid-cols-4">
+      {[
+        ['Android version', '8.0 or newer'],
+        ['Free storage', '500 MB+'],
+        ['RAM', '3 GB+ recommended'],
+        ['Root required', 'No'],
+      ].map(([label, value]) => (
+        <div class="bg-ink-raised px-4 py-3">
+          <p class="font-display text-[10px] uppercase tracking-wider text-ink-text/60">{label}</p>
+          <p class="font-display mt-1 text-sm text-paper">{value}</p>
+        </div>
+      ))}
+    </div>
+  </LogEntry>
+
+  <LogEntry filename="android_verify.log" title="Confirm it's actually working" accent="mono-green">
+    <p>
+      Once Delta is open and you've entered your key, the clearest sign it's working is the
+      floating Delta icon appearing over your screen once you're inside a Roblox game. Tap it to
+      open the script hub, if scripts load and the execute button responds, the install is good.
+    </p>
+    <p>
+      If you want to check the exact version and build your copy is running, most scripts can call
+      a built-in identification function from the in-game script editor. This is useful if you're
+      reporting an issue and need to state your exact build rather than guessing.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="android_troubleshoot.log" title="Installation troubleshooting" accent="rust">
+    <p>
+      Most install problems on Android trace back to one of a handful of causes. Find the message
+      closest to what you're seeing.
+    </p>
+
+    {(() => {
+      const rows = [
+        ['App not installed / invalid package', 'Uninstall any previous Delta APK completely first, then reinstall. A partial old install left behind is the most common cause.'],
+        ['Blocked by Play Protect', 'Expected for this category of app. Tap "Install Anyway" when prompted, this warning appears for every executor, not just Delta.'],
+        ['Install blocked / unknown sources', 'Go to Settings, then Security, and enable "Install from Unknown Sources" for your browser or file manager before opening the APK again.'],
+        ['Parse error / "problem parsing the package"', 'Usually means the download didn\u2019t finish completely. Delete the file and download it again rather than trying to repair it.'],
+        ['App crashes immediately on open', 'Force-stop the app from Android settings, then relaunch. If it persists, uninstall, restart your device, and reinstall fresh.'],
+        ['Stuck on the key popup', 'Make sure you\u2019re tapping the link inside the popup itself, not searching for a separate key page on this website, there isn\u2019t one.'],
+        ['Insufficient storage', 'Free up at least 500 MB, then retry the install. A partially-written APK from a full disk can itself cause a parse error on the next attempt.'],
+      ];
+      return (
+        <>
+          <div class="mt-4 space-y-3 sm:hidden">
+            {rows.map(([issue, fix]) => (
+              <div class="rounded-[var(--radius-token)] border border-wire bg-ink-raised p-4">
+                <p class="font-display text-xs uppercase tracking-wider text-rust">{issue}</p>
+                <p class="mt-2 text-sm text-ink-text">{fix}</p>
+              </div>
+            ))}
+          </div>
+          <div class="mt-4 hidden overflow-hidden rounded-[var(--radius-token)] border border-wire sm:block">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-wire bg-ink-raised font-display text-xs uppercase tracking-wider text-ink-text">
+                  <th class="px-4 py-3">What you're seeing</th>
+                  <th class="px-4 py-3">What to do</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr class="border-b border-wire last:border-0">
+                    {row.map((cell) => (
+                      <td class="px-4 py-3 text-ink-text">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      );
+    })()}
+
+    <p class="mt-4 text-xs text-ink-text/60">
+      Still stuck after trying the matching fix above? Ask in the Discord with your Android
+      version and the exact error text, that's faster to diagnose than a general description.
+    </p>
+  </LogEntry>
+
+  <LogEntry filename="faq.log" title="Frequently asked questions" accent="wire">
+    <div>
+      {faqs.map((f) => (
+        <FaqItem question={f.q}>{f.a}</FaqItem>
+      ))}
+    </div>
+  </LogEntry>
+</Layout>

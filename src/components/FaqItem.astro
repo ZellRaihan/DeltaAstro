@@ -1,0 +1,22 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  question: string;
+}
+
+const { question } = Astro.props;
+---
+
+<details class="group border-b border-wire py-4">
+  <summary class="flex cursor-pointer list-none items-center justify-between font-display text-sm text-paper marker:content-none">
+    {question}
+    <Icon
+      name="lucide:chevron-down"
+      class="ml-4 h-4 w-4 shrink-0 text-signal transition-transform group-open:rotate-180"
+    />
+  </summary>
+  <div class="mt-3 text-sm leading-relaxed text-ink-text">
+    <slot />
+  </div>
+</details>
